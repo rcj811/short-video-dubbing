@@ -1,0 +1,21 @@
+<UserControl x:Class="ShortVideoDubbing.Pages.LinePage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="24" MaxWidth="760">
+      <DockPanel Margin="0,0,0,18"><Button Click="OnBack" Style="{DynamicResource MaterialDesignIconButton}" ToolTip="返回"><md:PackIcon Kind="ArrowLeft" Width="24" Height="24" /></Button><TextBlock x:Name="Heading" Text="修改台詞" Style="{StaticResource H1}" Margin="10,0,0,0" VerticalAlignment="Center" /></DockPanel>
+      <Border Style="{StaticResource Panel}"><StackPanel>
+<TextBlock Text="誰說的" Style="{StaticResource H2}" />
+<ComboBox x:Name="RoleBox" DisplayMemberPath="Name" Width="280" HorizontalAlignment="Left" Style="{DynamicResource MaterialDesignOutlinedComboBox}" SelectionChanged="OnRole" />
+<TextBlock Text="台詞" Style="{StaticResource H2}" Margin="0,20,0,10" />
+<TextBox x:Name="TextBox1" AcceptsReturn="False" TextWrapping="Wrap" MinHeight="90" FontSize="16" VerticalContentAlignment="Top" Style="{DynamicResource MaterialDesignOutlinedTextBox}" />
+<TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" Text="唸錯字時，在那個字後面加方括號：好[ㄏㄠˇ]，或寫同音字：重[蟲]。字幕不會出現括號。注音只對台灣聲音有效，其他聲音請用同音字。" />
+<TextBlock Text="語氣" Style="{StaticResource H2}" Margin="0,20,0,10" />
+<ListBox x:Name="MoodBox" Style="{DynamicResource MaterialDesignChoiceChipListBox}" SelectionChanged="OnMood"><ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ListBox.ItemsPanel></ListBox>
+<TextBlock x:Name="MoodNote" Style="{StaticResource Hint}" Margin="0,6,0,0" />
+<TextBlock x:Name="RateText" Style="{StaticResource H2}" Margin="0,20,0,10" />
+<Slider x:Name="RateBar" Minimum="-40" Maximum="60" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="OnRate" />
+<ProgressBar x:Name="Wait" IsIndeterminate="True" Height="4" Margin="0,14,0,0" Visibility="Hidden" />
+<WrapPanel Margin="0,14,0,0"><Button x:Name="SaveButton" Click="OnSave" Style="{DynamicResource MaterialDesignRaisedButton}" Margin="0,0,10,0"><StackPanel Orientation="Horizontal"><md:PackIcon Kind="Check" Width="18" Height="18" VerticalAlignment="Center" /><TextBlock Text="儲存" Margin="8,0,0,0" VerticalAlignment="Center" /></StackPanel></Button><Button x:Name="TryButton" Click="OnTry" Style="{DynamicResource MaterialDesignOutlinedButton}" Margin="0,0,10,0"><StackPanel Orientation="Horizontal"><md:PackIcon Kind="Play" Width="18" Height="18" VerticalAlignment="Center" /><TextBlock Text="試聽" Margin="8,0,0,0" VerticalAlignment="Center" /></StackPanel></Button></WrapPanel>
+</StackPanel></Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

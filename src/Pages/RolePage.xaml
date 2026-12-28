@@ -1,0 +1,24 @@
+<UserControl x:Class="ShortVideoDubbing.Pages.RolePage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="24" MaxWidth="760">
+      <DockPanel Margin="0,0,0,18"><Button Click="OnBack" Style="{DynamicResource MaterialDesignIconButton}" ToolTip="返回"><md:PackIcon Kind="ArrowLeft" Width="24" Height="24" /></Button><TextBlock x:Name="Heading" Text="修改角色" Style="{StaticResource H1}" Margin="10,0,0,0" VerticalAlignment="Center" /></DockPanel>
+      <Border Style="{StaticResource Panel}"><StackPanel>
+<TextBlock Text="名字" Style="{StaticResource H2}" />
+<TextBox x:Name="NameBox" MaxLength="12" Width="280" HorizontalAlignment="Left" Style="{DynamicResource MaterialDesignOutlinedTextBox}" />
+<TextBlock Text="聲音" Style="{StaticResource H2}" Margin="0,20,0,10" />
+<ComboBox x:Name="VoiceBox" DisplayMemberPath="Display" Width="420" HorizontalAlignment="Left" Style="{DynamicResource MaterialDesignOutlinedComboBox}" />
+<TextBlock x:Name="VoiceNote" Style="{StaticResource Hint}" Margin="0,8,0,0" />
+<TextBlock Text="年紀" Style="{StaticResource H2}" Margin="0,20,0,10" />
+<ListBox x:Name="AgeBox" Style="{DynamicResource MaterialDesignChoiceChipListBox}"><ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ListBox.ItemsPanel></ListBox>
+<TextBlock x:Name="RateText" Style="{StaticResource H2}" Margin="0,20,0,10" />
+<Slider x:Name="RateBar" Minimum="-40" Maximum="60" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="OnSlide" />
+<TextBlock x:Name="PitchText" Style="{StaticResource H2}" Margin="0,14,0,10" />
+<Slider x:Name="PitchBar" Minimum="-30" Maximum="30" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="OnSlide" />
+<TextBlock Text="試聽用的句子" Style="{StaticResource H2}" Margin="0,14,0,10" />
+<TextBox x:Name="SampleBox" Text="大家好，今天也要努力上班喔。" Style="{DynamicResource MaterialDesignOutlinedTextBox}" />
+<ProgressBar x:Name="Wait" IsIndeterminate="True" Height="4" Margin="0,14,0,0" Visibility="Hidden" />
+<WrapPanel Margin="0,14,0,0"><Button x:Name="SaveButton" Click="OnSave" Style="{DynamicResource MaterialDesignRaisedButton}" Margin="0,0,10,0"><StackPanel Orientation="Horizontal"><md:PackIcon Kind="Check" Width="18" Height="18" VerticalAlignment="Center" /><TextBlock Text="儲存" Margin="8,0,0,0" VerticalAlignment="Center" /></StackPanel></Button><Button x:Name="TryButton" Click="OnTry" Style="{DynamicResource MaterialDesignOutlinedButton}" Margin="0,0,10,0"><StackPanel Orientation="Horizontal"><md:PackIcon Kind="Play" Width="18" Height="18" VerticalAlignment="Center" /><TextBlock Text="試聽" Margin="8,0,0,0" VerticalAlignment="Center" /></StackPanel></Button><Button x:Name="DeleteButton" Click="OnDelete" Style="{DynamicResource MaterialDesignFlatButton}" Margin="0,0,10,0"><StackPanel Orientation="Horizontal"><md:PackIcon Kind="DeleteOutline" Width="18" Height="18" VerticalAlignment="Center" /><TextBlock Text="刪除角色" Margin="8,0,0,0" VerticalAlignment="Center" /></StackPanel></Button></WrapPanel>
+</StackPanel></Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
