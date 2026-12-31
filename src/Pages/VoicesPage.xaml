@@ -1,0 +1,15 @@
+<UserControl x:Class="ShortVideoDubbing.Pages.VoicesPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="24" MaxWidth="680">
+      <DockPanel Margin="0,0,0,18"><Button Click="OnBack" Style="{DynamicResource MaterialDesignIconButton}" ToolTip="返回"><md:PackIcon Kind="ArrowLeft" Width="24" Height="24" /></Button><TextBlock x:Name="Heading" Text="聲音庫" Style="{StaticResource H1}" Margin="10,0,0,0" VerticalAlignment="Center" /></DockPanel>
+      <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,14" Text="這些聲音在你的電腦上產生，不用網路也不用錢。內建的 8 個台灣口音是 AI 產生的，不是真人錄音。點進去可以做生氣、傷心等情緒。" />
+<WrapPanel Margin="0,0,0,16"><Button x:Name="ImportButton" Click="OnImport" Style="{DynamicResource MaterialDesignRaisedButton}" Margin="0,0,10,0"><StackPanel Orientation="Horizontal"><md:PackIcon Kind="AccountVoice" Width="18" Height="18" VerticalAlignment="Center" /><TextBlock Text="匯入新聲音" Margin="8,0,0,0" VerticalAlignment="Center" /></StackPanel></Button></WrapPanel>
+<ItemsControl x:Name="Items"><ItemsControl.ItemTemplate><DataTemplate>
+<Border Style="{StaticResource LiftCard}" Padding="16,12" Cursor="Hand" MouseLeftButtonUp="OnOpen"><DockPanel>
+<Button DockPanel.Dock="Right" Click="OnPlay" Style="{DynamicResource MaterialDesignIconButton}" ToolTip="試聽"><md:PackIcon Kind="Play" Width="24" Height="24" Foreground="{StaticResource Clay}" /></Button>
+<Border Width="42" Height="42" CornerRadius="21" Background="{StaticResource Wash}"><md:PackIcon Kind="{Binding Icon}" Width="24" Height="24" Foreground="{StaticResource Clay}" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+<StackPanel Margin="14,0,0,0" VerticalAlignment="Center"><TextBlock Text="{Binding Name}" FontSize="15" FontWeight="Bold" /><TextBlock Text="{Binding MoodText}" FontSize="12" Foreground="{StaticResource Soft}" /></StackPanel>
+</DockPanel></Border></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,3 @@
+tw1.wav - tw8.wav 來自 jt-live-whisper（作者 Jason Cheng，Apache-2.0）
+https://github.com/jasoncheng7115/jt-live-whisper
+由 VoxCPM2 依文字描述產生，不是真人錄音。只改了檔名，聲音內容沒有更動。

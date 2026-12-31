@@ -99,10 +99,28 @@ public partial class HomePage : UserControl
         }
     }
 
+    private void OnVoices(object s, RoutedEventArgs e) { if (!W.Blocked()) W.Go(new VoicesPage()); }
+
+    private async void OnAgain(object s, RoutedEventArgs e)
+    {
+        if (W.Blocked()) return;
+        var l = LineOf(s);
+        State.Player.Stop();
+        l.Imported = false;
+        l.Seed = Random.Shared.Next(1, 1_000_000);
+        State.Refresh();
+        await PlayLine(l);
+    }
+
     private async void OnPlay(object s, RoutedEventArgs e)
     {
         var l = LineOf(s);
         if (l.Playing) { State.Player.Stop(); return; }
+        await PlayLine(l);
+    }
+
+    private static async Task PlayLine(ScriptLine l)
+    {
         if (l.NeedsWork)
         {
             if (W.Blocked()) return;

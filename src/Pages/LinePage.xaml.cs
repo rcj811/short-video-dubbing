@@ -8,10 +8,12 @@ public partial class LinePage : UserControl
     private readonly ScriptLine? _line;
     private string _triedStamp = "";
     private int _triedMs;
+    private int _seed;
 
     public LinePage(ScriptLine? line)
     {
         _line = line;
+        _seed = line?.Seed ?? Random.Shared.Next(1, 1_000_000);
         InitializeComponent();
         Heading.Text = line == null ? "新增一句" : $"修改第 {line.Index} 句";
         RoleBox.ItemsSource = State.Settings.Roles;
@@ -41,6 +43,8 @@ public partial class LinePage : UserControl
         if (MoodNote == null) return;
         var mood = Moods.Find(MoodName);
         MoodNote.Text = Role == null || mood.Styles.Length == 0 ? ""
+            : State.VoiceOf(Role).IsLocal ? State.VoiceOf(Role).Samples.ContainsKey(mood.Name) ? $"會照「{mood.Name}」樣本的語氣演。"
+                : $"這個聲音還沒有「{mood.Name}」樣本，會用一般語氣。請到首頁左下角的「聲音庫」做一個。"
             : mood.Styles.Any(State.VoiceOf(Role).Styles.Contains) ? "這個聲音會真的演出這種情緒。"
             : "這個聲音沒有這種情緒，會用語速和音調來模擬，效果有限。";
     }
@@ -53,22 +57,24 @@ public partial class LinePage : UserControl
         return false;
     }
 
-    private string Draft() => Ssml.Build(TextBox1.Text.Trim(), MoodName, (int)RateBar.Value, Role!, State.VoiceOf(Role!));
+    private SpeakJob Draft() => new(TextBox1.Text.Trim(), MoodName, (int)RateBar.Value, Role!, State.VoiceOf(Role!), _seed);
 
     private async void OnTry(object s, RoutedEventArgs e)
     {
         if (!Check()) return;
-        var ssml = Draft();
+        // 本機聲音再按一次試聽，就換一種唸法
+        if (_triedStamp != "" && Draft().Stamp == _triedStamp && Draft().Voice.IsLocal) _seed = Random.Shared.Next(1, 1_000_000);
+        var job = Draft();
         var file = State.TempFile("try.wav");
         SaveButton.IsEnabled = TryButton.IsEnabled = false;
         Wait.Visibility = Visibility.Visible;
         MainWindow.Me.Busy = true;
         try
         {
-            if (Ssml.Stamp(ssml) != _triedStamp)
+            if (job.Stamp != _triedStamp)
             {
-                _triedMs = await State.SpeakAsync(ssml, file, null, CancellationToken.None);
-                _triedStamp = Ssml.Stamp(ssml);
+                _triedMs = await State.SpeakAsync(job, file, null, CancellationToken.None);
+                _triedStamp = job.Stamp;
             }
             State.Player.Play(file);
         }
@@ -91,9 +97,10 @@ public partial class LinePage : UserControl
         l.Text = TextBox1.Text.Trim();
         l.Mood = MoodName;
         l.Rate = (int)RateBar.Value;
+        l.Seed = _seed;
         if (_line == null) State.Project.Lines.Add(l);
         // 試聽過的就直接用，不用再花一次額度
-        if (_triedStamp != "" && _triedStamp == Ssml.Stamp(State.SsmlOf(l)))
+        if (_triedStamp != "" && _triedStamp == State.JobOf(l).Stamp)
         {
             State.Player.Stop();
             File.Copy(State.TempFile("try.wav"), State.AudioFile(l), true);

@@ -6,14 +6,14 @@
 <TextBlock Text="名字" Style="{StaticResource H2}" />
 <TextBox x:Name="NameBox" MaxLength="12" Width="280" HorizontalAlignment="Left" Style="{DynamicResource MaterialDesignOutlinedTextBox}" />
 <TextBlock Text="聲音" Style="{StaticResource H2}" Margin="0,20,0,10" />
-<ComboBox x:Name="VoiceBox" DisplayMemberPath="Display" Width="420" HorizontalAlignment="Left" Style="{DynamicResource MaterialDesignOutlinedComboBox}" />
+<ComboBox x:Name="VoiceBox" SelectionChanged="OnVoice" DisplayMemberPath="Display" Width="420" HorizontalAlignment="Left" Style="{DynamicResource MaterialDesignOutlinedComboBox}" />
 <TextBlock x:Name="VoiceNote" Style="{StaticResource Hint}" Margin="0,8,0,0" />
-<TextBlock Text="年紀" Style="{StaticResource H2}" Margin="0,20,0,10" />
-<ListBox x:Name="AgeBox" Style="{DynamicResource MaterialDesignChoiceChipListBox}"><ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ListBox.ItemsPanel></ListBox>
+<StackPanel x:Name="AzurePanel"><TextBlock Text="年紀" Style="{StaticResource H2}" Margin="0,20,0,10" />
+<ListBox x:Name="AgeBox" Style="{DynamicResource MaterialDesignChoiceChipListBox}"><ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ListBox.ItemsPanel></ListBox></StackPanel>
 <TextBlock x:Name="RateText" Style="{StaticResource H2}" Margin="0,20,0,10" />
 <Slider x:Name="RateBar" Minimum="-40" Maximum="60" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="OnSlide" />
-<TextBlock x:Name="PitchText" Style="{StaticResource H2}" Margin="0,14,0,10" />
-<Slider x:Name="PitchBar" Minimum="-30" Maximum="30" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="OnSlide" />
+<StackPanel x:Name="PitchPanel"><TextBlock x:Name="PitchText" Style="{StaticResource H2}" Margin="0,14,0,10" />
+<Slider x:Name="PitchBar" Minimum="-30" Maximum="30" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="OnSlide" /></StackPanel>
 <TextBlock Text="試聽用的句子" Style="{StaticResource H2}" Margin="0,14,0,10" />
 <TextBox x:Name="SampleBox" Text="大家好，今天也要努力上班喔。" Style="{DynamicResource MaterialDesignOutlinedTextBox}" />
 <ProgressBar x:Name="Wait" IsIndeterminate="True" Height="4" Margin="0,14,0,0" Visibility="Hidden" />

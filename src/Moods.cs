@@ -18,6 +18,16 @@ public static class Moods
         new("悄悄話", "VolumeLow", new[] { "whispering", "whisper", "gentle" }, -10, -4, -45, new[] { "悄悄", "小聲", "低語", "偷偷" }),
     };
 
+    /// <summary>做情緒樣本用的描述和台詞（都用簡體，念得比較準）。</summary>
+    public static readonly Dictionary<string, (string Style, string Line)> Acting = new()
+    {
+        ["開心"] = ("非常开心，兴奋大笑", "太棒了！我们终于成功了，今天真是最开心的一天！"),
+        ["生氣"] = ("非常生气，大声怒吼", "你到底在搞什么！我说过多少次了，你怎么就是听不懂！"),
+        ["傷心"] = ("非常难过，带着哭腔", "为什么会变成这样，我真的好难过，我不知道该怎么办。"),
+        ["害怕"] = ("非常害怕，声音发抖", "那边好像有人，我好害怕，我们快点离开这里吧！"),
+        ["悄悄話"] = ("压低声音，小声耳语", "嘘，小声一点，这件事情千万不要让别人知道。"),
+    };
+
     public static readonly string[] Ages = { "一般", "老人", "小孩" };
 
     public static Mood Find(string name) => All.FirstOrDefault(m => m.Name == name) ?? All[0];

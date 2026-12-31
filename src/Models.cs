@@ -27,10 +27,32 @@ public class VoiceInfo
     public List<string> Styles { get; set; } = new();
     public List<string> Roles { get; set; } = new();
 
+    /// <summary>本機聲音的語氣樣本：語氣名稱 → 錄音與文字稿。</summary>
+    public Dictionary<string, VoiceSample> Samples { get; set; } = new();
+    public bool Builtin { get; set; }
+
+    [JsonIgnore] public bool IsLocal => Id.StartsWith("local:");
+    [JsonIgnore] public string Icon => Gender == "Male" ? "FaceMan" : "FaceWoman";
+    [JsonIgnore]
+    public string MoodText
+    {
+        get
+        {
+            var made = Samples.Keys.Where(k => k != "一般").ToList();
+            return made.Count == 0 ? "還沒有情緒樣本" : "可演：" + string.Join("、", made);
+        }
+    }
     [JsonIgnore] public bool IsTaiwan => Locale == "zh-TW";
     [JsonIgnore]
-    public string Display =>
-        $"{Name}（{(Gender == "Male" ? "男" : "女")}・{(IsTaiwan ? "台灣" : Locale == "zh-HK" ? "香港" : "大陸腔")}{(Styles.Count > 0 ? "・可演情緒" : "")}）";
+    public string Display => IsLocal
+        ? $"{Name}（本機免費{(Samples.Count > 1 ? "・可演" + string.Join("、", Samples.Keys.Where(k => k != "一般")) : "")}）"
+        : "Azure・" + $"{Name}（{(Gender == "Male" ? "男" : "女")}・{(IsTaiwan ? "台灣" : Locale == "zh-HK" ? "香港" : "大陸腔")}{(Styles.Count > 0 ? "・可演情緒" : "")}）";
+}
+
+public class VoiceSample
+{
+    public string File { get; set; } = "";
+    public string Text { get; set; } = "";
 }
 
 public class Role : Observable
@@ -66,7 +88,7 @@ public class ScriptLine : Observable
 {
     private string _text = "", _mood = "一般", _roleId = "", _roleName = "", _roleColor = "#8A7F73", _statusText = "還沒產生", _statusColor = "#8A7F73";
     private int _rate, _index;
-    private bool _hasAudio, _working, _playing;
+    private bool _hasAudio, _working, _playing, _isLocal;
 
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
     public string RoleId { get => _roleId; set => Set(ref _roleId, value); }
@@ -78,6 +100,8 @@ public class ScriptLine : Observable
     /// <summary>聲音是使用者自己匯入的，不會被「全部產生」蓋掉。</summary>
     public bool Imported { get; set; }
     public int DurationMs { get; set; }
+    /// <summary>本機聲音每次唸都不同，換一個數字就是重唸。</summary>
+    public int Seed { get; set; } = Random.Shared.Next(1, 1_000_000);
 
     [JsonIgnore] public int Index { get => _index; set => Set(ref _index, value); }
     [JsonIgnore] public string RoleName { get => _roleName; set => Set(ref _roleName, value); }
@@ -85,6 +109,7 @@ public class ScriptLine : Observable
     [JsonIgnore] public string StatusText { get => _statusText; set => Set(ref _statusText, value); }
     [JsonIgnore] public string StatusColor { get => _statusColor; set => Set(ref _statusColor, value); }
     [JsonIgnore] public bool HasAudio { get => _hasAudio; set => Set(ref _hasAudio, value); }
+    [JsonIgnore] public bool IsLocal { get => _isLocal; set => Set(ref _isLocal, value); }
     [JsonIgnore] public bool Working { get => _working; set => Set(ref _working, value); }
     [JsonIgnore] public bool Playing { get => _playing; set { if (Set(ref _playing, value)) Raise(nameof(PlayIcon)); } }
     [JsonIgnore] public string PlayIcon => Playing ? "Stop" : "Play";
@@ -109,4 +134,7 @@ public class AppSettings
     public string ExportFolder { get; set; } = "";
     public ObservableCollection<Role> Roles { get; set; } = new();
     public List<VoiceInfo> Voices { get; set; } = new();
+    public ObservableCollection<VoiceInfo> LocalVoices { get; set; } = new();
+    public string LocalFolder { get; set; } = "";
+    public string LocalBackend { get; set; } = "vulkan";
 }

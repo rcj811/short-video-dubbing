@@ -15,17 +15,24 @@ public partial class RolePage : UserControl
         InitializeComponent();
         Heading.Text = role == null ? "新增角色" : "修改角色";
         DeleteButton.Visibility = role == null ? Visibility.Collapsed : Visibility.Visible;
-        VoiceBox.ItemsSource = State.Settings.Voices;
+        VoiceBox.ItemsSource = State.AllVoices.ToList();
         AgeBox.ItemsSource = Moods.Ages;
         NameBox.Text = _draft.Name;
-        VoiceBox.SelectedItem = State.Settings.Voices.FirstOrDefault(v => v.Id == _draft.VoiceId);
+        VoiceBox.SelectedItem = State.AllVoices.FirstOrDefault(v => v.Id == _draft.VoiceId);
         AgeBox.SelectedItem = _draft.Age;
         RateBar.Value = _draft.Rate;
         PitchBar.Value = _draft.Pitch;
-        VoiceNote.Text = State.Settings.Voices.Count <= 3
-            ? "到「設定」按「連線測試」後，這裡會列出更多聲音，包含能真的演出生氣、傷心的（多半是大陸腔）。"
-            : "標示「可演情緒」的聲音，能真的演出生氣、傷心等語氣。";
         ShowSlides();
+    }
+
+    private void OnVoice(object s, SelectionChangedEventArgs e)
+    {
+        bool local = VoiceBox.SelectedItem is VoiceInfo { IsLocal: true };
+        // 年紀和音調是 Azure 才有的；本機聲音要換年紀就換聲音
+        AzurePanel.Visibility = PitchPanel.Visibility = local ? Visibility.Collapsed : Visibility.Visible;
+        VoiceNote.Text = local
+            ? "在你的電腦上產生，免費。想要更多聲音或情緒，請到首頁左下角的「聲音庫」。"
+            : "用 Azure 產生，要先在「設定」填金鑰。標示「可演情緒」的能真的演出生氣、傷心，多半是大陸腔。";
     }
 
     private void OnSlide(object s, RoutedPropertyChangedEventArgs<double> e) => ShowSlides();
@@ -57,7 +64,7 @@ public partial class RolePage : UserControl
         try
         {
             var file = State.TempFile("try.wav");
-            await State.SpeakAsync(Ssml.Build(SampleBox.Text.Trim(), "一般", 0, _draft, State.VoiceOf(_draft)), file, null, CancellationToken.None);
+            await State.SpeakAsync(new SpeakJob(SampleBox.Text.Trim(), "一般", 0, _draft, State.VoiceOf(_draft), Random.Shared.Next(1, 1_000_000)), file, null, CancellationToken.None);
             State.Player.Play(file);
         }
         catch (SpeechException ex) { MainWindow.Me.Say(ex.Message); }

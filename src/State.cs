@@ -37,12 +37,49 @@ public static class State
                 new() { Id = "zh-TW-HsiaoYuNeural", Name = "曉雨" },
                 new() { Id = "zh-TW-YunJheNeural", Name = "雲哲", Gender = "Male" },
             };
+        AddBuiltinVoices();
         if (Settings.Roles.Count == 0)
         {
-            Settings.Roles.Add(new Role { Name = "杏鮑菇", VoiceId = "zh-TW-HsiaoYuNeural", Color = Palette[0] });
-            Settings.Roles.Add(new Role { Name = "旁白", VoiceId = "zh-TW-HsiaoChenNeural", Color = Palette[1] });
+            Settings.Roles.Add(new Role { Name = "杏鮑菇", VoiceId = "local:tw3", Color = Palette[0] });
+            Settings.Roles.Add(new Role { Name = "旁白", VoiceId = "local:tw1", Color = Palette[1] });
         }
         OpenProject(Settings.LastProject);
+    }
+
+    // ---- 本機聲音 ----
+    public static string VoiceFile(string name) => Path.Combine(DataDir, "voices", name);
+    public static IEnumerable<VoiceInfo> AllVoices => Settings.LocalVoices.Concat(Settings.Voices);
+
+    /// <summary>設定或移除（null）某種語氣的樣本，舊檔案一起清掉。</summary>
+    public static void SetSample(VoiceInfo voice, string mood, VoiceSample? sample)
+    {
+        if (voice.Samples.Remove(mood, out var old) && old.File != sample?.File) File.Delete(VoiceFile(old.File));
+        if (sample != null) voice.Samples[mood] = sample;
+        Refresh();
+        Save();
+    }
+
+    private static void AddBuiltinVoices()
+    {
+        const string text = "大家好，歡迎使用語音朗讀。今天的會議有三個重點：第一，確認下週二的上線時程；第二，整理使用者的回饋；第三，安排教育訓練。有任何問題，歡迎隨時提出來討論。";
+        string[] names = { "溫柔女聲", "主播女聲", "活潑女聲", "沉穩女聲", "低沉男聲", "清爽男聲", "主播男聲", "溫和長者" };
+        Directory.CreateDirectory(Path.Combine(DataDir, "voices"));
+        for (int i = 0; i < names.Length; i++)
+        {
+            string key = $"tw{i + 1}", file = key + ".wav";
+            if (!File.Exists(VoiceFile(file)))
+            {
+                using var from = Assembly.GetExecutingAssembly().GetManifestResourceStream(file)!;
+                using var to = File.Create(VoiceFile(file));
+                from.CopyTo(to);
+            }
+            if (Settings.LocalVoices.All(v => v.Id != "local:" + key))
+                Settings.LocalVoices.Add(new VoiceInfo
+                {
+                    Id = "local:" + key, Name = names[i], Gender = i < 4 ? "Female" : "Male", Builtin = true,
+                    Samples = new() { ["一般"] = new VoiceSample { File = file, Text = text } },
+                });
+        }
     }
 
     private static string PickDataDir()
@@ -137,18 +174,18 @@ public static class State
     // ---- 台詞 ----
     public static Role? RoleOf(ScriptLine l) => Settings.Roles.FirstOrDefault(r => r.Id == l.RoleId);
     public static VoiceInfo VoiceOf(Role r) =>
-        Settings.Voices.FirstOrDefault(v => v.Id == r.VoiceId) ?? new VoiceInfo { Id = r.VoiceId, Name = r.VoiceId, Locale = r.VoiceId.Length > 5 ? r.VoiceId[..5] : "zh-TW" };
+        AllVoices.FirstOrDefault(v => v.Id == r.VoiceId) ?? new VoiceInfo { Id = r.VoiceId, Name = r.VoiceId, Locale = r.VoiceId.Length > 5 ? r.VoiceId[..5] : "zh-TW" };
 
-    public static string SsmlOf(ScriptLine l)
+    public static SpeakJob JobOf(ScriptLine l)
     {
         var role = RoleOf(l) ?? throw new SpeechException("這句台詞還沒有選角色。");
-        return Ssml.Build(l.Text, l.Mood, l.Rate, role, VoiceOf(role));
+        return new SpeakJob(l.Text, l.Mood, l.Rate, role, VoiceOf(role), l.Seed);
     }
 
     /// <summary>更新編號、角色名稱和狀態文字。</summary>
     public static void Refresh()
     {
-        foreach (var r in Settings.Roles) r.RefreshVoice(Settings.Voices);
+        foreach (var r in Settings.Roles) r.RefreshVoice(AllVoices);
         int i = 1;
         foreach (var l in Project.Lines)
         {
@@ -156,11 +193,12 @@ public static class State
             var role = RoleOf(l);
             l.RoleName = role?.Name ?? "未選角色";
             l.RoleColor = role?.Color ?? "#8A7F73";
+            l.IsLocal = role != null && VoiceOf(role).IsLocal;
             l.HasAudio = File.Exists(AudioFile(l));
             var time = $"{l.DurationMs / 1000.0:0.0} 秒";
             if (!l.HasAudio) Mark(l, "還沒產生", "#8A7F73", true);
             else if (l.Imported) Mark(l, $"自己匯入 {time}", "#4A5FA5", false);
-            else if (role == null || Ssml.Stamp(SsmlOf(l)) != l.Stamp) Mark(l, "改過，要重做", "#B7791F", true);
+            else if (role == null || JobOf(l).Stamp != l.Stamp) Mark(l, "改過，要重做", "#B7791F", true);
             else Mark(l, $"完成 {time}", "#2F7D6B", false);
         }
     }
@@ -192,19 +230,28 @@ public static class State
     {
         var all = name + hint;
         bool male = new[] { "老闆", "主管", "經理", "阿伯", "阿公", "爺", "先生", "爸", "哥", "弟", "叔", "男", "兒子" }.Any(all.Contains);
-        var voice = male ? "zh-TW-YunJheNeural" : Settings.Roles.Count % 2 == 0 ? "zh-TW-HsiaoYuNeural" : "zh-TW-HsiaoChenNeural";
-        int same = Settings.Roles.Count(r => r.VoiceId == voice);
-        // 台灣聲音只有三個，重複使用時音調稍微錯開，才分得出來
-        int[] shift = { 0, -7, 7, -12, 12 };
+        var age = Moods.AgeFromHint(all);
+        string[] pool = male && age == "老人" ? new[] { "tw8" } : male ? new[] { "tw6", "tw5", "tw7", "tw8" } : new[] { "tw3", "tw1", "tw4", "tw2" };
+        // 挑最少角色在用的聲音，才分得出來
+        var voice = "local:" + pool.OrderBy(p => Settings.Roles.Count(r => r.VoiceId == "local:" + p)).First();
         return new Role
         {
-            Name = name, VoiceId = voice, Age = Moods.AgeFromHint(all), Pitch = shift[same % shift.Length],
+            Name = name, VoiceId = voice, Age = age,
             Color = Palette[Settings.Roles.Count % Palette.Length],
         };
     }
 
-    public static async Task<int> SpeakAsync(string ssml, string file, Action<string>? note, CancellationToken ct)
+    public static async Task<int> SpeakAsync(SpeakJob job, string file, Action<string>? note, CancellationToken ct)
     {
+        if (job.Voice.IsLocal)
+        {
+            var sample = job.Sample ?? throw new SpeechException("找不到這個角色的聲音，請重新選一個。");
+            var wav = VoiceFile(sample.File);
+            if (!File.Exists(wav)) throw new SpeechException("這個聲音的樣本檔不見了，請到「聲音庫」重新匯入。");
+            var voice = await LocalVox.SynthesizeAsync(LocalText.Convert(job.Text), wav, sample.Text, true, job.Seed, note, ct);
+            return AudioTools.SavePcm(AudioTools.ChangeSpeed(voice, 1 + job.TotalRate / 100.0), file);
+        }
+        var ssml = job.BuildSsml();
         var key = Key;
         if (key == "") throw new SpeechException("還沒填 Azure 金鑰，請先到右上角「設定」。");
         var pcm = await AzureSpeech.SynthesizeAsync(Settings.Region, key, ssml, note, ct);
@@ -219,11 +266,24 @@ public static class State
         l.StatusColor = "#B4552D";
         try
         {
-            var ssml = SsmlOf(l);
-            l.DurationMs = await SpeakAsync(ssml, AudioFile(l), s => l.StatusText = s, ct);
-            l.Stamp = Ssml.Stamp(ssml);
+            var job = JobOf(l);
+            l.DurationMs = await SpeakAsync(job, AudioFile(l), s => l.StatusText = s, ct);
+            l.Stamp = job.Stamp;
             l.Imported = false;
         }
         finally { l.Working = false; Refresh(); Save(); }
     }
+}
+
+/// <summary>要唸的一句話，加上角色、語氣等設定。</summary>
+public record SpeakJob(string Text, string Mood, int LineRate, Role Role, VoiceInfo Voice, int Seed)
+{
+    public int TotalRate => Math.Clamp(Role.Rate + LineRate, -50, 100);
+
+    /// <summary>有這種語氣的樣本就用它，沒有就用一般的。</summary>
+    public VoiceSample? Sample => Voice.Samples.GetValueOrDefault(Mood) ?? Voice.Samples.GetValueOrDefault("一般");
+
+    public string BuildSsml() => Ssml.Build(Text, Mood, LineRate, Role, Voice);
+
+    public string Stamp => Ssml.Stamp(Voice.IsLocal ? $"local|{Text}|{Sample?.File}|{TotalRate}|{Seed}" : BuildSsml());
 }

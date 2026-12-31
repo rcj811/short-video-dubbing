@@ -32,7 +32,7 @@
             <TextBlock Text="設定" Margin="8,0,0,0" VerticalAlignment="Center" />
           </StackPanel>
         </Button>
-        <StackPanel DockPanel.Dock="Right" Width="200" Margin="0,0,20,0" HorizontalAlignment="Right" VerticalAlignment="Center"
+        <StackPanel x:Name="UsagePanel" DockPanel.Dock="Right" Width="200" Margin="0,0,20,0" HorizontalAlignment="Right" VerticalAlignment="Center"
                     ToolTip="本機估算，實際用量以 Azure 後台為準。用其他程式或電腦產生的不會算進來。">
           <TextBlock x:Name="UsageText" FontSize="12" Foreground="{StaticResource Soft}" Margin="0,0,0,5" />
           <ProgressBar x:Name="UsageBar" Height="5" Maximum="100" />

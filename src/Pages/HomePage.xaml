@@ -7,6 +7,9 @@
       <Button DockPanel.Dock="Bottom" Click="OnAddRole" Style="{DynamicResource MaterialDesignOutlinedButton}" Margin="0,8,0,0">
         <StackPanel Orientation="Horizontal"><md:PackIcon Kind="AccountPlusOutline" Width="18" Height="18" /><TextBlock Text="新增角色" Margin="8,0,0,0" /></StackPanel>
       </Button>
+      <Button DockPanel.Dock="Bottom" Click="OnVoices" Style="{DynamicResource MaterialDesignOutlinedButton}" Margin="0,8,0,0">
+        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="AccountVoice" Width="18" Height="18" /><TextBlock Text="聲音庫" Margin="8,0,0,0" /></StackPanel>
+      </Button>
       <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,3,4,0">
         <ItemsControl x:Name="Roles">
           <ItemsControl.ItemTemplate>
@@ -73,6 +76,7 @@
                       <ProgressBar IsIndeterminate="True" Height="3" Margin="0,7,0,0" Visibility="{Binding Working, Converter={StaticResource Show}}" />
                     </StackPanel>
                     <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                      <Button Click="OnAgain" Style="{DynamicResource MaterialDesignIconButton}" Width="36" Height="36" ToolTip="重唸一次，每次都不一樣" Visibility="{Binding IsLocal, Converter={StaticResource Show}}"><md:PackIcon Kind="Refresh" /></Button>
                       <Button Click="OnUp" Style="{DynamicResource MaterialDesignIconButton}" Width="36" Height="36" ToolTip="往上移"><md:PackIcon Kind="ArrowUp" /></Button>
                       <Button Click="OnDown" Style="{DynamicResource MaterialDesignIconButton}" Width="36" Height="36" ToolTip="往下移"><md:PackIcon Kind="ArrowDown" /></Button>
                       <Button Click="OnEditLine" Style="{DynamicResource MaterialDesignIconButton}" Width="36" Height="36" ToolTip="修改"><md:PackIcon Kind="PencilOutline" /></Button>

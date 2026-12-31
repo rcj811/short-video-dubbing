@@ -24,6 +24,68 @@ public static class AudioTools
         return (int)(count / 48.0);
     }
 
+    /// <summary>取出 WAV 裡的聲音，必要時轉成 48 kHz 單聲道。</summary>
+    public static byte[] WavToPcm(byte[] wav)
+    {
+        using (var r = new WaveFileReader(new MemoryStream(wav)))
+            if (r.WaveFormat.SampleRate == 48000 && r.WaveFormat.Channels == 1 && r.WaveFormat.BitsPerSample == 16)
+                return ReadAll(r);
+        string a = State.TempFile("convert-in.wav"), b = State.TempFile("convert-out.wav");
+        File.WriteAllBytes(a, wav);
+        Import(a, b);
+        using var c = new WaveFileReader(b);
+        return ReadAll(c);
+    }
+
+    private static byte[] ReadAll(WaveFileReader r)
+    {
+        using var m = new MemoryStream();
+        r.CopyTo(m);
+        return m.ToArray();
+    }
+
+    /// <summary>改變語速但不改音調（1.2 = 快兩成）。</summary>
+    public static byte[] ChangeSpeed(byte[] pcm, double speed)
+    {
+        const int Win = 1920, Hop = 960, Seek = 480; // 40、20、10 毫秒
+        int n = pcm.Length / 2;
+        if (Math.Abs(speed - 1) < 0.01 || n < Win * 4) return pcm;
+        var x = new short[n];
+        Buffer.BlockCopy(pcm, 0, x, 0, n * 2);
+        int frames = (int)((n - Win - Seek * 2) / (Hop * speed));
+        var y = new float[frames * Hop + Win];
+        int prev = 0;
+        for (int f = 0; f < frames; f++)
+        {
+            int at = f == 0 ? 0 : (int)(f * Hop * speed), best = at;
+            if (f > 0)
+            {
+                // 找跟上一段最接得起來的位置
+                double top = double.MinValue;
+                int want = prev + Hop;
+                for (int d = -Seek; d <= Seek; d += 8)
+                {
+                    int p = at + d;
+                    if (p < 0 || p + Hop >= n || want + Hop >= n) continue;
+                    double dot = 0, e = 1;
+                    for (int i = 0; i < Hop; i += 4) { dot += (double)x[want + i] * x[p + i]; e += (double)x[p + i] * x[p + i]; }
+                    double score = dot / Math.Sqrt(e);
+                    if (score > top) { top = score; best = p; }
+                }
+            }
+            for (int i = 0; i < Win && best + i < n; i++)
+            {
+                float w = (float)(0.5 - 0.5 * Math.Cos(2 * Math.PI * i / Win));
+                if (f == 0 && i < Hop) w = 1;
+                y[f * Hop + i] += x[best + i] * w;
+            }
+            prev = best;
+        }
+        var result = new byte[y.Length * 2];
+        for (int i = 0; i < y.Length; i++) BitConverter.TryWriteBytes(result.AsSpan(i * 2), (short)Math.Clamp(y[i], short.MinValue, short.MaxValue));
+        return result;
+    }
+
     public static int Import(string source, string path)
     {
         using var reader = new AudioFileReader(source);

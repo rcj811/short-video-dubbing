@@ -21,7 +21,7 @@ public partial class MainWindow : Window
         Title = $"短影片配音 v{State.Version}";
         Snack.MessageQueue = new SnackbarMessageQueue(TimeSpan.FromSeconds(4));
         Home();
-        Closing += (_, _) => { State.Player.Stop(); State.Save(); };
+        Closing += (_, _) => { State.Player.Stop(); LocalVox.Stop(); State.Save(); };
     }
 
     public void Home() => Go(new HomePage());
@@ -39,9 +39,17 @@ public partial class MainWindow : Window
     public void UpdateBar()
     {
         ProjectText.Text = State.Project.Title;
+        UsagePanel.Visibility = State.Settings.KeyProtected == "" ? Visibility.Collapsed : Visibility.Visible;
         var used = State.Usage;
         UsageText.Text = $"本月約用 {used:N0} / {State.FreeChars / 10000} 萬字元";
         UsageBar.Value = Math.Min(100, used * 100.0 / State.FreeChars);
+    }
+
+    public void PlayFile(string file)
+    {
+        if (!File.Exists(file)) { Say("聲音檔不見了，請重新產生或匯入。"); return; }
+        try { State.Player.Play(file); }
+        catch (NAudio.MmException) { Say("找不到喇叭或耳機，沒辦法播放。"); }
     }
 
     public void Say(string text) => Snack.MessageQueue!.Enqueue(text);

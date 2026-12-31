@@ -2,8 +2,17 @@
   <ScrollViewer VerticalScrollBarVisibility="Auto">
     <StackPanel Margin="24" MaxWidth="760">
       <DockPanel Margin="0,0,0,18"><Button Click="OnBack" Style="{DynamicResource MaterialDesignIconButton}" ToolTip="返回"><md:PackIcon Kind="ArrowLeft" Width="24" Height="24" /></Button><TextBlock x:Name="Heading" Text="設定" Style="{StaticResource H1}" Margin="10,0,0,0" VerticalAlignment="Center" /></DockPanel>
-      <Border Style="{StaticResource Panel}"><StackPanel>
-<TextBlock Text="Azure 語音服務" Style="{StaticResource H2}" />
+      <Border Style="{StaticResource Panel}" Margin="0,0,0,18"><StackPanel>
+<TextBlock Text="本機聲音（VoxCPM2，免費）" Style="{StaticResource H2}" />
+<TextBlock Style="{StaticResource Hint}" Margin="0,0,0,12" Text="選 audio.cpp 的資料夾，裡面要有 audiocpp_server.exe。使用前請先關掉你自己開的 audio.cpp 黑色視窗，這個程式會自己在背景啟動它。" />
+<DockPanel><Button DockPanel.Dock="Right" Content="選資料夾" Click="OnFolder" Margin="10,0,0,0" Style="{DynamicResource MaterialDesignOutlinedButton}" /><TextBox x:Name="FolderBox" IsReadOnly="True" Style="{DynamicResource MaterialDesignOutlinedTextBox}" /></DockPanel>
+<CheckBox x:Name="CpuBox" Content="改用 CPU（顯示卡跑不動時才勾，會慢很多）" Click="OnCpu" Margin="0,14,0,0" />
+<ProgressBar x:Name="LocalWait" IsIndeterminate="True" Height="4" Margin="0,14,0,0" Visibility="Hidden" />
+<TextBlock x:Name="LocalResult" Margin="0,8,0,0" TextWrapping="Wrap" FontWeight="Bold" Foreground="{StaticResource Clay}" />
+<WrapPanel Margin="0,14,0,0"><Button x:Name="LocalTestButton" Click="OnLocalTest" Style="{DynamicResource MaterialDesignRaisedButton}" Margin="0,0,10,0"><StackPanel Orientation="Horizontal"><md:PackIcon Kind="Play" Width="18" Height="18" VerticalAlignment="Center" /><TextBlock Text="試唸一句" Margin="8,0,0,0" VerticalAlignment="Center" /></StackPanel></Button></WrapPanel>
+</StackPanel></Border>
+<Border Style="{StaticResource Panel}"><StackPanel>
+<TextBlock Text="Azure 語音服務（選用）" Style="{StaticResource H2}" />
 <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,14" Text="金鑰只存在這台電腦，並用你的 Windows 帳號加密。程式只會把它傳給 Azure。換電腦時要重新輸入。" />
 <TextBlock Text="金鑰" Margin="0,0,0,6" />
 <PasswordBox x:Name="KeyBox" Style="{DynamicResource MaterialDesignOutlinedPasswordBox}" />
