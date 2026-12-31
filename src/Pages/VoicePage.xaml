@@ -8,18 +8,23 @@
 <WrapPanel Margin="0,14,0,0"><Button x:Name="PlayButton" Click="OnPlayBase" Style="{DynamicResource MaterialDesignOutlinedButton}" Margin="0,0,10,0"><StackPanel Orientation="Horizontal"><md:PackIcon Kind="Play" Width="18" Height="18" VerticalAlignment="Center" /><TextBlock Text="試聽原聲" Margin="8,0,0,0" VerticalAlignment="Center" /></StackPanel></Button><Button x:Name="DeleteButton" Click="OnDelete" Style="{DynamicResource MaterialDesignFlatButton}" Margin="0,0,10,0"><StackPanel Orientation="Horizontal"><md:PackIcon Kind="DeleteOutline" Width="18" Height="18" VerticalAlignment="Center" /><TextBlock Text="刪除聲音" Margin="8,0,0,0" VerticalAlignment="Center" /></StackPanel></Button></WrapPanel>
 </StackPanel></Border>
 <Border Style="{StaticResource Panel}" Margin="0,18,0,0"><StackPanel>
-<TextBlock Text="情緒樣本" Style="{StaticResource H2}" />
-<TextBlock Style="{StaticResource Hint}" Margin="0,0,0,14" Text="每種情緒做一段樣本，之後選這個語氣的台詞都會照著演。按「AI 產生」可以一直重做，每次都不一樣，聽到滿意的再按「採用」。用自己的錄音效果最好。" />
+<DockPanel Margin="0,0,0,10">
+<Button x:Name="AllButton" DockPanel.Dock="Right" Click="OnMakeAll" Style="{DynamicResource MaterialDesignRaisedButton}"><StackPanel Orientation="Horizontal"><md:PackIcon x:Name="AllIcon" Kind="AutoFix" Width="18" Height="18" VerticalAlignment="Center" /><TextBlock x:Name="AllText" Text="一鍵產生" Margin="8,0,0,0" VerticalAlignment="Center" /></StackPanel></Button>
+<TextBlock Text="情緒樣本" Style="{StaticResource H2}" Margin="0" VerticalAlignment="Center" /><TextBlock x:Name="CountText" Foreground="{StaticResource Soft}" Margin="12,0,0,0" VerticalAlignment="Center" />
+</DockPanel>
+<TextBlock Style="{StaticResource Hint}" Margin="0,0,0,14" Text="按「一鍵產生」會把還沒採用的情緒全部做出來，逐個試聽，喜歡的按「採用」。已採用的會鎖住，不會被重做；想重做就先按垃圾桶刪除。" />
 <ItemsControl x:Name="Rows"><ItemsControl.ItemTemplate><DataTemplate>
-<Border BorderBrush="{StaticResource Edge}" BorderThickness="0,1,0,0" Padding="0,10"><StackPanel><DockPanel>
+<Border x:Name="RowBox" BorderBrush="{StaticResource Edge}" BorderThickness="0,1,0,0" Padding="10,10"><StackPanel><DockPanel>
 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+<Border Background="#2F7D6B" CornerRadius="12" Padding="10,4" Margin="0,0,8,0" VerticalAlignment="Center" Visibility="{Binding Adopted, Converter={StaticResource Show}}"><StackPanel Orientation="Horizontal"><md:PackIcon Kind="Check" Width="15" Height="15" Foreground="White" VerticalAlignment="Center" /><TextBlock Text="已採用" FontSize="12" Foreground="White" Margin="4,0,0,0" VerticalAlignment="Center" /></StackPanel></Border>
 <Button Click="OnKeep" Content="採用" Style="{DynamicResource MaterialDesignRaisedButton}" Margin="0,0,8,0" Visibility="{Binding HasCandidate, Converter={StaticResource Show}}" />
-<Button Click="OnMake" Content="AI 產生" Style="{DynamicResource MaterialDesignOutlinedButton}" Margin="0,0,4,0" />
-<Button Click="OnPlay" Style="{DynamicResource MaterialDesignIconButton}" Width="38" Height="38" ToolTip="試聽"><md:PackIcon Kind="Play" Width="21" Height="21" /></Button><Button Click="OnRecord" Style="{DynamicResource MaterialDesignIconButton}" Width="38" Height="38" ToolTip="匯入自己的錄音"><md:PackIcon Kind="MicrophoneOutline" Width="21" Height="21" /></Button><Button Click="OnClear" Style="{DynamicResource MaterialDesignIconButton}" Width="38" Height="38" ToolTip="移除這個樣本"><md:PackIcon Kind="DeleteOutline" Width="21" Height="21" /></Button>
+<Button Click="OnMake" Content="{Binding MakeText}" Style="{DynamicResource MaterialDesignOutlinedButton}" Margin="0,0,4,0" Visibility="{Binding CanMake, Converter={StaticResource Show}}" />
+<Button Click="OnPlay" Style="{DynamicResource MaterialDesignIconButton}" Width="38" Height="38" ToolTip="試聽" Visibility="{Binding HasSound, Converter={StaticResource Show}}"><md:PackIcon Kind="Play" Width="21" Height="21" /></Button><Button Click="OnRecord" Style="{DynamicResource MaterialDesignIconButton}" Width="38" Height="38" ToolTip="匯入自己的錄音" Visibility="{Binding CanMake, Converter={StaticResource Show}}"><md:PackIcon Kind="MicrophoneOutline" Width="21" Height="21" /></Button><Button Click="OnClear" Style="{DynamicResource MaterialDesignIconButton}" Width="38" Height="38" ToolTip="刪除這個樣本" Visibility="{Binding HasSound, Converter={StaticResource Show}}"><md:PackIcon Kind="DeleteOutline" Width="21" Height="21" /></Button>
 </StackPanel>
 <md:PackIcon Kind="{Binding Icon}" Width="24" Height="24" Foreground="{StaticResource Clay}" VerticalAlignment="Center" />
-<StackPanel Margin="12,0,0,0" VerticalAlignment="Center"><TextBlock Text="{Binding Mood}" FontWeight="Bold" /><TextBlock Text="{Binding Status}" FontSize="12" Foreground="{StaticResource Soft}" /></StackPanel>
+<StackPanel Margin="12,0,0,0" VerticalAlignment="Center"><TextBlock Text="{Binding Mood}" FontWeight="Bold" /><TextBlock Text="{Binding Status}" FontSize="12" Foreground="{StaticResource Soft}" TextTrimming="CharacterEllipsis" /></StackPanel>
 </DockPanel><ProgressBar IsIndeterminate="True" Height="3" Margin="0,8,0,0" Visibility="{Binding Working, Converter={StaticResource Show}}" /></StackPanel></Border>
+<DataTemplate.Triggers><DataTrigger Binding="{Binding Adopted}" Value="True"><Setter TargetName="RowBox" Property="Background" Value="#E8F3EF" /></DataTrigger></DataTemplate.Triggers>
 </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
 </StackPanel></Border>
     </StackPanel>
