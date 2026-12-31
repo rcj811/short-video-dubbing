@@ -7,7 +7,7 @@
 <ComboBox x:Name="RoleBox" DisplayMemberPath="Name" Width="280" HorizontalAlignment="Left" Style="{DynamicResource MaterialDesignOutlinedComboBox}" SelectionChanged="OnRole" />
 <TextBlock Text="台詞" Style="{StaticResource H2}" Margin="0,20,0,10" />
 <TextBox x:Name="TextBox1" AcceptsReturn="False" TextWrapping="Wrap" MinHeight="90" FontSize="16" VerticalContentAlignment="Top" Style="{DynamicResource MaterialDesignOutlinedTextBox}" />
-<TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" Text="唸錯字時，在那個字後面加方括號：好[ㄏㄠˇ]，或寫同音字：重[蟲]。字幕不會出現括號。注音只對台灣聲音有效，其他聲音請用同音字。" />
+<TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" Text="想要情緒或輕重，寫在台詞最前面：（生氣並大聲）我要打你哦！括號裡的字不會唸出來，寫了就以它為準。唸錯字時，在那個字後面加方括號：好[ㄏㄠˇ]，或寫同音字：重[蟲]。字幕不會出現括號。注音只對台灣聲音有效，其他聲音請用同音字。" />
 <TextBlock Text="語氣" Style="{StaticResource H2}" Margin="0,20,0,10" />
 <ListBox x:Name="MoodBox" Style="{DynamicResource MaterialDesignChoiceChipListBox}" SelectionChanged="OnMood"><ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ListBox.ItemsPanel></ListBox>
 <TextBlock x:Name="MoodNote" Style="{StaticResource Hint}" Margin="0,6,0,0" />

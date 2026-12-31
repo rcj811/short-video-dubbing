@@ -114,6 +114,7 @@ public class ScriptLine : Observable
     [JsonIgnore] public bool Playing { get => _playing; set { if (Set(ref _playing, value)) Raise(nameof(PlayIcon)); } }
     [JsonIgnore] public string PlayIcon => Playing ? "Stop" : "Play";
     [JsonIgnore] public string MoodIcon => Moods.Find(Mood).Icon;
+    [JsonIgnore] public double OffsetDb => Direction.OffsetDb(Mood, Text);
     [JsonIgnore] public bool NeedsWork { get; set; } = true;
 }
 

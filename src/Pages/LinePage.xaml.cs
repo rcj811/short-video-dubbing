@@ -76,7 +76,7 @@ public partial class LinePage : UserControl
                 _triedMs = await State.SpeakAsync(job, file, null, CancellationToken.None);
                 _triedStamp = job.Stamp;
             }
-            State.Player.Play(file, null, job.Mood);
+            State.Player.Play(file, null, Direction.OffsetDb(job.Mood, job.Text));
         }
         catch (SpeechException ex) { MainWindow.Me.Say(ex.Message); }
         catch (NAudio.MmException) { MainWindow.Me.Say("找不到喇叭或耳機，沒辦法播放。"); }

@@ -111,7 +111,7 @@ public static class AudioTools
         var gap = new byte[gapMs * 48 * 2];
         for (int i = 0; i < lines.Count; i++)
         {
-            w.Write(ReadLevel(State.AudioFile(lines[i]), Loudness.OffsetOf(lines[i].Mood)));
+            w.Write(ReadLevel(State.AudioFile(lines[i]), lines[i].OffsetDb));
             if (i < lines.Count - 1) w.Write(gap, 0, gap.Length);
         }
     }
@@ -124,7 +124,7 @@ public static class AudioTools
 
     public static void ToMp3(ScriptLine line, string mp3)
     {
-        var pcm = ReadLevel(State.AudioFile(line), Loudness.OffsetOf(line.Mood));
+        var pcm = ReadLevel(State.AudioFile(line), line.OffsetDb);
         using var r = new RawSourceWaveStream(new MemoryStream(pcm), Format);
         ToMp3(r, mp3);
     }
@@ -142,12 +142,12 @@ public class Player
     private Action? _done;
 
     /// <param name="level">已經調過音量的檔案傳 false。</param>
-    public void Play(string file, Action? done = null, string mood = "", bool level = true)
+    public void Play(string file, Action? done = null, double offsetDb = 0, bool level = true)
     {
         Stop();
         // 先整個讀進記憶體，播放時檔案才不會被鎖住
         WaveStream reader = level
-            ? new RawSourceWaveStream(new MemoryStream(AudioTools.ReadLevel(file, Loudness.OffsetOf(mood))), AudioTools.Format)
+            ? new RawSourceWaveStream(new MemoryStream(AudioTools.ReadLevel(file, offsetDb)), AudioTools.Format)
             : new WaveFileReader(new MemoryStream(File.ReadAllBytes(file)));
         var o = new WaveOutEvent();
         _out = o;

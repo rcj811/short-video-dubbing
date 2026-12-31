@@ -6,9 +6,6 @@ public static class Loudness
     private const double Target = -16, Ceiling = 0.89; // 平均 -16 dB，最高點約 -1 dB
     private const int Frame = 1200, Block = 48;        // 25 毫秒、1 毫秒（48 kHz）
 
-    /// <summary>悄悄話要保留小聲的感覺。</summary>
-    public static double OffsetOf(string mood) => mood == "悄悄話" ? -5 : 0;
-
     public static byte[] Level(byte[] pcm, double offsetDb = 0)
     {
         int n = pcm.Length / 2;

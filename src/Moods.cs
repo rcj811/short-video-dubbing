@@ -32,6 +32,10 @@ public static class Moods
 
     public static Mood Find(string name) => All.FirstOrDefault(m => m.Name == name) ?? All[0];
 
+    /// <summary>只寫了一種語氣或年紀，不是一段描述。</summary>
+    public static bool IsPlain(string hint) =>
+        All.Any(m => m.Name == hint || m.Words.Contains(hint)) || AgeFromHint(hint) != "一般";
+
     public static string FromHint(string hint) =>
         All.FirstOrDefault(m => m.Words.Any(hint.Contains))?.Name ?? "一般";
 

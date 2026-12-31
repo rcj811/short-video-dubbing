@@ -157,12 +157,12 @@ public partial class HomePage : UserControl
             catch (SpeechException ex) { W.Say(ex.Message); return; }
             finally { W.Busy = false; W.UpdateBar(); }
         }
-        if (Play(State.AudioFile(l), () => l.Playing = false, l.Mood)) l.Playing = true;
+        if (Play(State.AudioFile(l), () => l.Playing = false, l.OffsetDb)) l.Playing = true;
     }
 
-    private static bool Play(string file, Action done, string mood = "", bool level = true)
+    private static bool Play(string file, Action done, double offsetDb = 0, bool level = true)
     {
-        try { State.Player.Play(file, done, mood, level); return true; }
+        try { State.Player.Play(file, done, offsetDb, level); return true; }
         catch (NAudio.MmException) { W.Say("找不到喇叭或耳機，沒辦法播放。"); return false; }
     }
 

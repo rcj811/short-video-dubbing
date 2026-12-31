@@ -3,7 +3,7 @@
     <StackPanel Margin="24" MaxWidth="820">
       <DockPanel Margin="0,0,0,18"><Button Click="OnBack" Style="{DynamicResource MaterialDesignIconButton}" ToolTip="返回"><md:PackIcon Kind="ArrowLeft" Width="24" Height="24" /></Button><TextBlock x:Name="Heading" Text="貼上台詞" Style="{StaticResource H1}" Margin="10,0,0,0" VerticalAlignment="Center" /></DockPanel>
       <Border Style="{StaticResource Panel}"><StackPanel>
-<TextBlock Style="{StaticResource Hint}" Margin="0,0,0,12" Text="一行一句。格式是「角色（語氣）：台詞」，語氣可以不寫。沒寫角色的會當成旁白。" />
+<TextBlock Style="{StaticResource Hint}" Margin="0,0,0,12" Text="一行一句。格式是「角色（語氣）：台詞」，語氣可以不寫。也可以在台詞前面寫怎麼演，例如「老闆：（生氣並大聲）我要打你哦！」，括號裡的字不會唸出來。沒寫角色的會當成旁白。" />
 <TextBox x:Name="Script" AcceptsReturn="True" TextWrapping="Wrap" Height="300" FontSize="15" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" TextChanged="OnChanged" Style="{DynamicResource MaterialDesignOutlinedTextBox}" />
 <TextBlock x:Name="Found" Margin="0,12,0,0" TextWrapping="Wrap" Foreground="{StaticResource Clay}" FontWeight="Bold" />
 <CheckBox x:Name="Replace" Content="取代目前的台詞" Margin="0,14,0,0" />

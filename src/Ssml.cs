@@ -11,13 +11,16 @@ public static class Ssml
     private static readonly Regex Reading = new(@"(.)[\[［]([^\]］]+)[\]］]", RegexOptions.Compiled);
     private static readonly Regex Bopomofo = new(@"^[\u3105-\u312Fˉˊˇˋ˙\s]+$", RegexOptions.Compiled);
 
-    public static string PlainText(string text) => Reading.Replace(text, "$1").Trim();
+    public static string PlainText(string text) => Reading.Replace(Direction.Split(text).Say, "$1").Trim();
 
     public static bool HasBopomofo(string text) =>
         Reading.Matches(text).Any(m => Bopomofo.IsMatch(m.Groups[2].Value));
 
     public static string Build(string text, string moodName, int lineRate, Role role, VoiceInfo voice)
     {
+        // Azure 不懂自由描述，挑最接近的語氣
+        var (how, say) = Direction.Split(text);
+        if (how != "") { text = say; moodName = Moods.FromHint(how); }
         var mood = Moods.Find(moodName);
         int rate = role.Rate + lineRate, pitch = role.Pitch, volume = 0;
 

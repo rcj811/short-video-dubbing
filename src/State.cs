@@ -221,7 +221,9 @@ public static class State
                 Settings.Roles.Add(role);
                 created++;
             }
-            Project.Lines.Add(new ScriptLine { RoleId = role.Id, Text = p.Text, Mood = Moods.FromHint(p.Hint) });
+            // 「老闆（生氣並大聲）：」這種不是單一語氣的寫法，整段當成演法
+            var text = p.Hint == "" || Moods.IsPlain(p.Hint) || Direction.Split(p.Text).How != "" ? p.Text : $"（{p.Hint}）{p.Text}";
+            Project.Lines.Add(new ScriptLine { RoleId = role.Id, Text = text, Mood = Moods.FromHint(p.Hint) });
         }
         return created;
     }
@@ -248,7 +250,10 @@ public static class State
             var sample = job.Sample ?? throw new SpeechException("找不到這個角色的聲音，請重新選一個。");
             var wav = VoiceFile(sample.File);
             if (!File.Exists(wav)) throw new SpeechException("這個聲音的樣本檔不見了，請到「聲音庫」重新匯入。");
-            var voice = await LocalVox.SynthesizeAsync(LocalText.Convert(job.Text), wav, sample.Text, true, job.Seed, note, ct);
+            // 有寫演法就照括號裡的描述演；沒寫就沿用樣本的語氣
+            var (how, say) = Direction.Split(job.Text);
+            var text = how == "" ? LocalText.Convert(say) : $"({LocalText.Simplify(how)}){LocalText.Convert(say)}";
+            var voice = await LocalVox.SynthesizeAsync(text, wav, sample.Text, how == "", job.Seed, note, ct);
             return AudioTools.SavePcm(AudioTools.ChangeSpeed(voice, 1 + job.TotalRate / 100.0), file);
         }
         var ssml = job.BuildSsml();
@@ -281,9 +286,10 @@ public record SpeakJob(string Text, string Mood, int LineRate, Role Role, VoiceI
     public int TotalRate => Math.Clamp(Role.Rate + LineRate, -50, 100);
 
     /// <summary>有這種語氣的樣本就用它，沒有就用一般的。</summary>
-    public VoiceSample? Sample => Voice.Samples.GetValueOrDefault(Mood) ?? Voice.Samples.GetValueOrDefault("一般");
+    public VoiceSample? Sample => 
+        Voice.Samples.GetValueOrDefault(Direction.Split(Text).How is { Length: > 0 } how ? Moods.FromHint(how) : Mood) ?? Voice.Samples.GetValueOrDefault("一般");
 
     public string BuildSsml() => Ssml.Build(Text, Mood, LineRate, Role, Voice);
 
-    public string Stamp => Ssml.Stamp(Voice.IsLocal ? $"local|{Text}|{Sample?.File}|{TotalRate}|{Seed}" : BuildSsml());
+    public string Stamp => Ssml.Stamp(Voice.IsLocal ? $"local|{Text}|{Sample?.File}|{TotalRate}|{Seed}{(Direction.Split(Text).How == "" ? "" : "|d")}" : BuildSsml());
 }
