@@ -129,12 +129,12 @@ public partial class HomePage : UserControl
             catch (SpeechException ex) { W.Say(ex.Message); return; }
             finally { W.Busy = false; W.UpdateBar(); }
         }
-        if (Play(State.AudioFile(l), () => l.Playing = false)) l.Playing = true;
+        if (Play(State.AudioFile(l), () => l.Playing = false, l.Mood)) l.Playing = true;
     }
 
-    private static bool Play(string file, Action done)
+    private static bool Play(string file, Action done, string mood = "", bool level = true)
     {
-        try { State.Player.Play(file, done); return true; }
+        try { State.Player.Play(file, done, mood, level); return true; }
         catch (NAudio.MmException) { W.Say("找不到喇叭或耳機，沒辦法播放。"); return false; }
     }
 
@@ -184,15 +184,15 @@ public partial class HomePage : UserControl
         if (_playingAll) { State.Player.Stop(); return; }
         if (W.Blocked()) return;
         State.Refresh();
-        var files = State.Project.Lines.Where(l => l.HasAudio).Select(State.AudioFile).ToList();
-        if (files.Count == 0) { W.Say("還沒有聲音，請先按「全部產生」。"); return; }
+        var lines = State.Project.Lines.Where(l => l.HasAudio).ToList();
+        if (lines.Count == 0) { W.Say("還沒有聲音，請先按「全部產生」。"); return; }
         var label = (TextBlock)((StackPanel)PlayAllButton.Content).Children[1];
         State.Player.Stop();
         var temp = State.TempFile("preview.wav");
-        AudioTools.Merge(files, State.Project.GapMs, temp);
-        if (!Play(temp, () => { _playingAll = false; label.Text = "從頭試聽"; })) return;
+        AudioTools.Merge(lines, State.Project.GapMs, temp);
+        if (!Play(temp, () => { _playingAll = false; label.Text = "從頭試聽"; }, level: false)) return;
         _playingAll = true;
         label.Text = "停止試聽";
-        if (files.Count < State.Project.Lines.Count) W.Say($"有 {State.Project.Lines.Count - files.Count} 句還沒做，先跳過。");
+        if (lines.Count < State.Project.Lines.Count) W.Say($"有 {State.Project.Lines.Count - lines.Count} 句還沒做，先跳過。");
     }
 }

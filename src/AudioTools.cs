@@ -98,22 +98,40 @@ public static class AudioTools
         return (int)check.TotalTime.TotalMilliseconds;
     }
 
-    public static void Merge(IReadOnlyList<string> files, int gapMs, string path)
+    /// <summary>讀出一句的聲音，調到正常音量。</summary>
+    public static byte[] ReadLevel(string file, double offsetDb = 0)
+    {
+        using var r = new WaveFileReader(file);
+        return Loudness.Level(ReadAll(r), offsetDb);
+    }
+
+    public static void Merge(IReadOnlyList<ScriptLine> lines, int gapMs, string path)
     {
         using var w = new WaveFileWriter(path, Format);
         var gap = new byte[gapMs * 48 * 2];
-        for (int i = 0; i < files.Count; i++)
+        for (int i = 0; i < lines.Count; i++)
         {
-            using var r = new WaveFileReader(files[i]);
-            r.CopyTo(w);
-            if (i < files.Count - 1) w.Write(gap, 0, gap.Length);
+            w.Write(ReadLevel(State.AudioFile(lines[i]), Loudness.OffsetOf(lines[i].Mood)));
+            if (i < lines.Count - 1) w.Write(gap, 0, gap.Length);
         }
     }
 
     public static void ToMp3(string wav, string mp3)
     {
-        MediaFoundationApi.Startup();
         using var r = new WaveFileReader(wav);
+        ToMp3(r, mp3);
+    }
+
+    public static void ToMp3(ScriptLine line, string mp3)
+    {
+        var pcm = ReadLevel(State.AudioFile(line), Loudness.OffsetOf(line.Mood));
+        using var r = new RawSourceWaveStream(new MemoryStream(pcm), Format);
+        ToMp3(r, mp3);
+    }
+
+    private static void ToMp3(IWaveProvider r, string mp3)
+    {
+        MediaFoundationApi.Startup();
         MediaFoundationEncoder.EncodeToMp3(r, mp3, 192000);
     }
 }
@@ -123,11 +141,14 @@ public class Player
     private WaveOutEvent? _out;
     private Action? _done;
 
-    public void Play(string file, Action? done = null)
+    /// <param name="level">已經調過音量的檔案傳 false。</param>
+    public void Play(string file, Action? done = null, string mood = "", bool level = true)
     {
         Stop();
         // 先整個讀進記憶體，播放時檔案才不會被鎖住
-        var reader = new WaveFileReader(new MemoryStream(File.ReadAllBytes(file)));
+        WaveStream reader = level
+            ? new RawSourceWaveStream(new MemoryStream(AudioTools.ReadLevel(file, Loudness.OffsetOf(mood))), AudioTools.Format)
+            : new WaveFileReader(new MemoryStream(File.ReadAllBytes(file)));
         var o = new WaveOutEvent();
         _out = o;
         _done = done;

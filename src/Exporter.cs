@@ -12,16 +12,15 @@ public static class Exporter
         var dir = Path.Combine(o.Folder, $"{name}_配音_{DateTime.Now:yyyyMMdd_HHmmss}");
         Directory.CreateDirectory(dir);
         var lines = project.Lines.Where(l => l.HasAudio).ToList();
-        var files = lines.Select(State.AudioFile).ToList();
 
         if (o.Each)
             for (int i = 0; i < lines.Count; i++)
-                AudioTools.ToMp3(files[i], Path.Combine(dir, $"{lines[i].Index:00}_{State.SafeName(lines[i].RoleName)}.mp3"));
+                AudioTools.ToMp3(lines[i], Path.Combine(dir, $"{lines[i].Index:00}_{State.SafeName(lines[i].RoleName)}.mp3"));
 
         if (o.Merged)
         {
             var wav = Path.Combine(dir, "merge.tmp.wav");
-            AudioTools.Merge(files, o.GapMs, wav);
+            AudioTools.Merge(lines, o.GapMs, wav);
             AudioTools.ToMp3(wav, Path.Combine(dir, $"{name}_完整版.mp3"));
             File.Delete(wav);
         }
