@@ -90,6 +90,8 @@ public static class LocalVox
                 new Dictionary<string, object>
                 {
                     ["id"] = "voxcpm2", ["family"] = "voxcpm2", ["path"] = model, ["task"] = "tts", ["mode"] = "offline",
+                    // 樣本錄音上限：16 kHz × 20 秒（引擎預設 15 秒，內建聲音有的比較長）
+                    ["session_options"] = new Dictionary<string, string> { ["voxcpm2.audiovae_encoder_sample_capacity"] = "320000" },
                 },
             },
         };
@@ -159,6 +161,7 @@ public static class LocalVox
                 message = e.ValueKind == JsonValueKind.Object && e.TryGetProperty("message", out var m) ? m.GetString() ?? body : e.ToString();
         }
         catch (JsonException) { }
+        if (message.Contains("capacity exceeded", StringComparison.OrdinalIgnoreCase)) return "這個聲音的樣本錄音太長，請換 18 秒以內的。";
         if (message.Contains("memory", StringComparison.OrdinalIgnoreCase) || message.Contains("device lost", StringComparison.OrdinalIgnoreCase))
             return "顯示記憶體不夠。請關掉遊戲或影片再試，或到「設定」改用 CPU。";
         return "語音引擎回報錯誤：" + (message.Length > 200 ? message[..200] : message);

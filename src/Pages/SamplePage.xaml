@@ -9,7 +9,7 @@
 <StackPanel Orientation="Horizontal" Margin="0,12,0,20"><RadioButton x:Name="Female" Content="女聲" IsChecked="True" Margin="0,0,20,0" /><RadioButton x:Name="Male" Content="男聲" /></StackPanel>
 </StackPanel>
 <TextBlock Text="錄音檔" Style="{StaticResource H2}" />
-<TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10" Text="3～30 秒，只有一個人講話，背景安靜。口音和語氣都會照錄音學，所以要錄國語、錄出想要的情緒。" />
+<TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10" Text="3～18 秒，只有一個人講話，背景安靜。口音和語氣都會照錄音學，所以要錄國語、錄出想要的情緒。" />
 <DockPanel><Button DockPanel.Dock="Right" Content="選檔案" Click="OnFile" Margin="10,0,0,0" Style="{DynamicResource MaterialDesignOutlinedButton}" /><TextBox x:Name="FileBox" IsReadOnly="True" Style="{DynamicResource MaterialDesignOutlinedTextBox}" /></DockPanel>
 <TextBlock Text="錄音裡講的話" Style="{StaticResource H2}" Margin="0,20,0,10" />
 <TextBox x:Name="TextBox1" TextWrapping="Wrap" MinHeight="80" VerticalContentAlignment="Top" Style="{DynamicResource MaterialDesignOutlinedTextBox}" />

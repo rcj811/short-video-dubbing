@@ -43,10 +43,10 @@ public partial class SamplePage : UserControl
             W.Say("這個錄音讀不出來，請換成 MP3 或 WAV。");
             return;
         }
-        if (ms is < 3000 or > 30000)
+        if (ms is < 3000 or > 18000)
         {
             File.Delete(State.VoiceFile(file));
-            W.Say($"錄音長度是 {ms / 1000.0:0.0} 秒，請用 3～30 秒的。");
+            W.Say($"錄音長度是 {ms / 1000.0:0.0} 秒，請用 3～18 秒的。");
             return;
         }
 
