@@ -16,10 +16,10 @@ public static class Ssml
     public static bool HasBopomofo(string text) =>
         Reading.Matches(text).Any(m => Bopomofo.IsMatch(m.Groups[2].Value));
 
-    public static string Build(string text, string moodName, int lineRate, Role role, VoiceInfo voice)
+    public static string Build(string text, string moodName, int lineRate, int linePitch, Role role, VoiceInfo voice)
     {
         var mood = Moods.Find(moodName);
-        int rate = role.Rate + lineRate, pitch = role.Pitch, volume = 0;
+        int rate = role.Rate + lineRate, pitch = role.Pitch + linePitch, volume = 0;
 
         var style = mood.Styles.FirstOrDefault(voice.Styles.Contains);
         if (style == null) { rate += mood.Rate; pitch += mood.Pitch; volume += mood.Volume; }
