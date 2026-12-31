@@ -38,6 +38,15 @@
         <Button x:Name="AllButton" Click="OnAll" Style="{DynamicResource MaterialDesignOutlinedButton}" Margin="0,0,10,0"><StackPanel Orientation="Horizontal"><md:PackIcon Kind="AutoFix" Width="18" Height="18" VerticalAlignment="Center" /><TextBlock Text="全部產生" Margin="8,0,0,0" VerticalAlignment="Center" /></StackPanel></Button>
         <Button x:Name="PlayAllButton" Click="OnPlayAll" Style="{DynamicResource MaterialDesignOutlinedButton}" Margin="0,0,10,0"><StackPanel Orientation="Horizontal"><md:PackIcon Kind="PlayCircleOutline" Width="18" Height="18" VerticalAlignment="Center" /><TextBlock Text="從頭試聽" Margin="8,0,0,0" VerticalAlignment="Center" /></StackPanel></Button>
         <Button x:Name="ExportButton" Click="OnExport" Style="{DynamicResource MaterialDesignOutlinedButton}" Margin="0,0,10,0"><StackPanel Orientation="Horizontal"><md:PackIcon Kind="ExportVariant" Width="18" Height="18" VerticalAlignment="Center" /><TextBlock Text="輸出" Margin="8,0,0,0" VerticalAlignment="Center" /></StackPanel></Button>
+        <ComboBox x:Name="UnifyBox" Width="210" VerticalAlignment="Center" SelectionChanged="OnUnify" md:HintAssist.Hint="統一角色聲音" md:HintAssist.IsFloating="False" ToolTip="選一個角色，全部台詞都換成他的聲音">
+          <ComboBox.ItemTemplate><DataTemplate>
+            <StackPanel Orientation="Horizontal">
+              <Border Width="10" Height="10" CornerRadius="5" Background="{Binding Color}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Name}" FontWeight="Bold" Margin="8,0,0,0" />
+              <TextBlock Text="{Binding VoiceName}" Foreground="{StaticResource Soft}" Margin="8,0,0,0" />
+            </StackPanel>
+          </DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
       </WrapPanel>
       <StackPanel x:Name="ProgressPanel" DockPanel.Dock="Top" Margin="0,0,0,14" Visibility="Collapsed">
         <TextBlock x:Name="ProgressText" Foreground="{StaticResource Soft}" Margin="0,0,0,6" />

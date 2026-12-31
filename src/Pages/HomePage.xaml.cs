@@ -8,7 +8,7 @@ public partial class HomePage : UserControl
 {
     private static MainWindow W => MainWindow.Me;
     private CancellationTokenSource? _stop;
-    private bool _playingAll;
+    private bool _playingAll, _syncing;
 
     public HomePage()
     {
@@ -16,6 +16,7 @@ public partial class HomePage : UserControl
         State.Refresh();
         Roles.ItemsSource = State.Settings.Roles;
         Lines.ItemsSource = State.Project.Lines;
+        UnifyBox.ItemsSource = State.Settings.Roles;
         UpdateEmpty();
     }
 
@@ -25,7 +26,34 @@ public partial class HomePage : UserControl
     {
         bool any = State.Project.Lines.Count > 0;
         Empty.Visibility = any ? Visibility.Collapsed : Visibility.Visible;
-        AllButton.IsEnabled = PlayAllButton.IsEnabled = ExportButton.IsEnabled = any;
+        AllButton.IsEnabled = PlayAllButton.IsEnabled = ExportButton.IsEnabled = UnifyBox.IsEnabled = any;
+        SyncUnify();
+    }
+
+    /// <summary>全部台詞同一個角色時顯示他，否則留白。</summary>
+    private void SyncUnify()
+    {
+        var ids = State.Project.Lines.Select(l => l.RoleId).Distinct().ToList();
+        _syncing = true;
+        UnifyBox.SelectedItem = ids.Count == 1 ? State.Settings.Roles.FirstOrDefault(r => r.Id == ids[0]) : null;
+        _syncing = false;
+    }
+
+    private void OnUnify(object s, SelectionChangedEventArgs e)
+    {
+        if (_syncing || UnifyBox.SelectedItem is not Role role) return;
+        if (W.Blocked()) { SyncUnify(); return; }
+        State.Player.Stop();
+        var project = State.Project;
+        var before = project.Lines.ToDictionary(l => l, l => l.RoleId);
+        foreach (var l in project.Lines) l.RoleId = role.Id;
+        Changed();
+        W.Say($"全部 {before.Count} 句都改用「{role.Name}」，請按「全部產生」。", "復原", () =>
+        {
+            if (!ReferenceEquals(project, State.Project) || W.Busy) return;
+            foreach (var (l, id) in before) l.RoleId = id;
+            Changed();
+        });
     }
 
     private void Changed()
