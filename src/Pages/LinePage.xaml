@@ -12,13 +12,7 @@
 <ListBox x:Name="MoodBox" Style="{DynamicResource MaterialDesignChoiceChipListBox}" SelectionChanged="OnMood"><ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ListBox.ItemsPanel></ListBox>
 <TextBlock x:Name="MoodNote" Style="{StaticResource Hint}" Margin="0,6,0,0" />
 <TextBlock x:Name="RateText" Style="{StaticResource H2}" Margin="0,20,0,10" />
-<Slider x:Name="RateBar" Minimum="-40" Maximum="60" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="OnSlide" />
-<TextBlock x:Name="PitchText" Style="{StaticResource H2}" Margin="0,14,0,10" />
-<Slider x:Name="PitchBar" Minimum="-20" Maximum="20" TickFrequency="2" IsSnapToTickEnabled="True" ValueChanged="OnSlide" />
-<TextBlock x:Name="VolumeText" Style="{StaticResource H2}" Margin="0,14,0,10" />
-<Slider x:Name="VolumeBar" Minimum="-9" Maximum="6" TickFrequency="3" IsSnapToTickEnabled="True" ValueChanged="OnSlide" />
-<TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" Text="音調往右比較高、比較年輕，往左比較低沉；超過 10% 會開始不自然。輕重改了不用重做聲音。" />
-<Button x:Name="ResetButton" Click="OnReset" Content="三個都恢復正常" Style="{DynamicResource MaterialDesignFlatButton}" HorizontalAlignment="Left" Margin="0,6,0,0" />
+<Slider x:Name="RateBar" Minimum="-40" Maximum="60" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="OnRate" />
 <ProgressBar x:Name="Wait" IsIndeterminate="True" Height="4" Margin="0,14,0,0" Visibility="Hidden" />
 <WrapPanel Margin="0,14,0,0"><Button x:Name="SaveButton" Click="OnSave" Style="{DynamicResource MaterialDesignRaisedButton}" Margin="0,0,10,0"><StackPanel Orientation="Horizontal"><md:PackIcon Kind="Check" Width="18" Height="18" VerticalAlignment="Center" /><TextBlock Text="儲存" Margin="8,0,0,0" VerticalAlignment="Center" /></StackPanel></Button><Button x:Name="TryButton" Click="OnTry" Style="{DynamicResource MaterialDesignOutlinedButton}" Margin="0,0,10,0"><StackPanel Orientation="Horizontal"><md:PackIcon Kind="Play" Width="18" Height="18" VerticalAlignment="Center" /><TextBlock Text="試聽" Margin="8,0,0,0" VerticalAlignment="Center" /></StackPanel></Button></WrapPanel>
 </StackPanel></Border>

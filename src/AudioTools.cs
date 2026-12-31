@@ -86,28 +86,6 @@ public static class AudioTools
         return result;
     }
 
-    /// <summary>改變語速和音調（pitch 1.1 = 高一成），兩個互不影響。</summary>
-    public static byte[] Shape(byte[] pcm, double speed, double pitch)
-    {
-        if (Math.Abs(pitch - 1) < 0.005) return ChangeSpeed(pcm, speed);
-        // 先拉長或縮短，再用不同速度重新取樣：長度補回來，音調就變了
-        var src = ChangeSpeed(pcm, speed / pitch);
-        int n = src.Length / 2, count = (int)((n - 1) / pitch);
-        if (count < 1) return pcm;
-        var x = new short[n];
-        Buffer.BlockCopy(src, 0, x, 0, n * 2);
-        var result = new byte[count * 2];
-        for (int i = 0; i < count; i++)
-        {
-            double at = i * pitch;
-            int k = (int)at;
-            double t = at - k, a = x[Math.Max(0, k - 1)], b = x[k], c = x[Math.Min(n - 1, k + 1)], d = x[Math.Min(n - 1, k + 2)];
-            double v = b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
-            BitConverter.TryWriteBytes(result.AsSpan(i * 2), (short)Math.Clamp(v, short.MinValue, short.MaxValue));
-        }
-        return result;
-    }
-
     public static int Import(string source, string path)
     {
         using var reader = new AudioFileReader(source);
@@ -133,7 +111,7 @@ public static class AudioTools
         var gap = new byte[gapMs * 48 * 2];
         for (int i = 0; i < lines.Count; i++)
         {
-            w.Write(ReadLevel(State.AudioFile(lines[i]), lines[i].OffsetDb));
+            w.Write(ReadLevel(State.AudioFile(lines[i]), Loudness.OffsetOf(lines[i].Mood)));
             if (i < lines.Count - 1) w.Write(gap, 0, gap.Length);
         }
     }
@@ -146,7 +124,7 @@ public static class AudioTools
 
     public static void ToMp3(ScriptLine line, string mp3)
     {
-        var pcm = ReadLevel(State.AudioFile(line), line.OffsetDb);
+        var pcm = ReadLevel(State.AudioFile(line), Loudness.OffsetOf(line.Mood));
         using var r = new RawSourceWaveStream(new MemoryStream(pcm), Format);
         ToMp3(r, mp3);
     }
@@ -164,12 +142,12 @@ public class Player
     private Action? _done;
 
     /// <param name="level">已經調過音量的檔案傳 false。</param>
-    public void Play(string file, Action? done = null, double offsetDb = 0, bool level = true)
+    public void Play(string file, Action? done = null, string mood = "", bool level = true)
     {
         Stop();
         // 先整個讀進記憶體，播放時檔案才不會被鎖住
         WaveStream reader = level
-            ? new RawSourceWaveStream(new MemoryStream(AudioTools.ReadLevel(file, offsetDb)), AudioTools.Format)
+            ? new RawSourceWaveStream(new MemoryStream(AudioTools.ReadLevel(file, Loudness.OffsetOf(mood))), AudioTools.Format)
             : new WaveFileReader(new MemoryStream(File.ReadAllBytes(file)));
         var o = new WaveOutEvent();
         _out = o;

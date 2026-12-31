@@ -28,8 +28,8 @@ public partial class RolePage : UserControl
     private void OnVoice(object s, SelectionChangedEventArgs e)
     {
         bool local = VoiceBox.SelectedItem is VoiceInfo { IsLocal: true };
-        // 年紀是 Azure 才有的；本機聲音要換年紀就換聲音
-        AzurePanel.Visibility = local ? Visibility.Collapsed : Visibility.Visible;
+        // 年紀和音調是 Azure 才有的；本機聲音要換年紀就換聲音
+        AzurePanel.Visibility = PitchPanel.Visibility = local ? Visibility.Collapsed : Visibility.Visible;
         VoiceNote.Text = local
             ? "在你的電腦上產生，免費。想要更多聲音或情緒，請到首頁左下角的「聲音庫」。"
             : "用 Azure 產生，要先在「設定」填金鑰。標示「可演情緒」的能真的演出生氣、傷心，多半是大陸腔。";

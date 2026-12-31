@@ -179,7 +179,7 @@ public static class State
     public static SpeakJob JobOf(ScriptLine l)
     {
         var role = RoleOf(l) ?? throw new SpeechException("這句台詞還沒有選角色。");
-        return new SpeakJob(l.Text, l.Mood, l.Rate, role, VoiceOf(role), l.Seed, l.Pitch);
+        return new SpeakJob(l.Text, l.Mood, l.Rate, role, VoiceOf(role), l.Seed);
     }
 
     /// <summary>更新編號、角色名稱和狀態文字。</summary>
@@ -249,7 +249,7 @@ public static class State
             var wav = VoiceFile(sample.File);
             if (!File.Exists(wav)) throw new SpeechException("這個聲音的樣本檔不見了，請到「聲音庫」重新匯入。");
             var voice = await LocalVox.SynthesizeAsync(LocalText.Convert(job.Text), wav, sample.Text, true, job.Seed, note, ct);
-            return AudioTools.SavePcm(AudioTools.Shape(voice, 1 + job.TotalRate / 100.0, 1 + job.TotalPitch / 100.0), file);
+            return AudioTools.SavePcm(AudioTools.ChangeSpeed(voice, 1 + job.TotalRate / 100.0), file);
         }
         var ssml = job.BuildSsml();
         var key = Key;
@@ -276,15 +276,14 @@ public static class State
 }
 
 /// <summary>要唸的一句話，加上角色、語氣等設定。</summary>
-public record SpeakJob(string Text, string Mood, int LineRate, Role Role, VoiceInfo Voice, int Seed, int LinePitch = 0)
+public record SpeakJob(string Text, string Mood, int LineRate, Role Role, VoiceInfo Voice, int Seed)
 {
     public int TotalRate => Math.Clamp(Role.Rate + LineRate, -50, 100);
-    public int TotalPitch => Math.Clamp(Role.Pitch + LinePitch, -40, 40);
 
     /// <summary>有這種語氣的樣本就用它，沒有就用一般的。</summary>
     public VoiceSample? Sample => Voice.Samples.GetValueOrDefault(Mood) ?? Voice.Samples.GetValueOrDefault("一般");
 
-    public string BuildSsml() => Ssml.Build(Text, Mood, LineRate, LinePitch, Role, Voice);
+    public string BuildSsml() => Ssml.Build(Text, Mood, LineRate, Role, Voice);
 
-    public string Stamp => Ssml.Stamp(Voice.IsLocal ? $"local|{Text}|{Sample?.File}|{TotalRate}|{Seed}{(TotalPitch == 0 ? "" : $"|p{TotalPitch}")}" : BuildSsml());
+    public string Stamp => Ssml.Stamp(Voice.IsLocal ? $"local|{Text}|{Sample?.File}|{TotalRate}|{Seed}" : BuildSsml());
 }

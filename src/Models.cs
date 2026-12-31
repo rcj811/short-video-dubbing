@@ -87,7 +87,7 @@ public class Role : Observable
 public class ScriptLine : Observable
 {
     private string _text = "", _mood = "一般", _roleId = "", _roleName = "", _roleColor = "#8A7F73", _statusText = "還沒產生", _statusColor = "#8A7F73";
-    private int _rate, _pitch, _volume, _index;
+    private int _rate, _index;
     private bool _hasAudio, _working, _playing, _isLocal;
 
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
@@ -95,10 +95,6 @@ public class ScriptLine : Observable
     public string Text { get => _text; set => Set(ref _text, value); }
     public string Mood { get => _mood; set { if (Set(ref _mood, value)) Raise(nameof(MoodIcon)); } }
     public int Rate { get => _rate; set => Set(ref _rate, value); }
-    /// <summary>這一句的音調，百分比，正數比較高。</summary>
-    public int Pitch { get => _pitch; set => Set(ref _pitch, value); }
-    /// <summary>這一句的輕重，分貝。播放和匯出時才套用，改了不用重做。</summary>
-    public int Volume { get => _volume; set => Set(ref _volume, value); }
     /// <summary>產生聲音時的設定指紋，用來判斷台詞改過沒有。</summary>
     public string Stamp { get; set; } = "";
     /// <summary>聲音是使用者自己匯入的，不會被「全部產生」蓋掉。</summary>
@@ -118,7 +114,6 @@ public class ScriptLine : Observable
     [JsonIgnore] public bool Playing { get => _playing; set { if (Set(ref _playing, value)) Raise(nameof(PlayIcon)); } }
     [JsonIgnore] public string PlayIcon => Playing ? "Stop" : "Play";
     [JsonIgnore] public string MoodIcon => Moods.Find(Mood).Icon;
-    [JsonIgnore] public double OffsetDb => Loudness.OffsetOf(Mood) + Volume;
     [JsonIgnore] public bool NeedsWork { get; set; } = true;
 }
 
